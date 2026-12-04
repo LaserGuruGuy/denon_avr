@@ -53,7 +53,8 @@ class DenonAvrEntity(CoordinatorEntity[DenonAvrCoordinator]):
             # the deprecated via_device identifier tuple is removed in HA 2027.8.0.
             suffix = SUB_DEVICE_NAMES.get(sub_device, sub_device)
             model = device_info.model_name or "Denon AVR"
-            info = DeviceInfo(
+            link = {"via_device_id": coordinator.main_device_id} if coordinator.main_device_id else {}
+            self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{identifier}_{sub_device}")},
                 manufacturer=device_info.manufacturer or "Denon",
                 model=device_info.model_name,
@@ -61,10 +62,8 @@ class DenonAvrEntity(CoordinatorEntity[DenonAvrCoordinator]):
                 translation_key=sub_device,
                 translation_placeholders={"model": model},
                 name=f"{model} {suffix}",
+                **link,
             )
-            if coordinator.main_device_id:
-                info["via_device_id"] = coordinator.main_device_id
-            self._attr_device_info = info
             return
         # Expose the MAC as a device connection (the standard HA convention for network devices)
         # so the device registry can de-duplicate it.
